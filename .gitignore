@@ -8,3 +8,20 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# AHI generated datasets
+artifacts/
+
+# Additional Python tooling caches
+.ruff_cache/
+.coverage
+htmlcov/
+
+# EPANET temporary files
+temp.inp
+temp.rpt
+temp.bin
+temp.hyd
+*.rpt
+*.bin
+*.hyd

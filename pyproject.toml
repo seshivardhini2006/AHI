@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "voxvertex-ahi"
+version = "0.2.0"
+description = "Adaptive Hydraulic Intelligence - Stage 2 hydraulic engineering foundation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+authors = [{ name = "Voxvertex" }]
+dependencies = [
+    # WNTR 1.5.0 bundles the EPANET 2.2 toolkit. It currently imports `six`
+    # without declaring it as a dependency, so it is listed explicitly.
+    "wntr==1.5.0",
+    "six>=1.16",
+    # Columnar Parquet export for the Stage 3 synthetic data factory.
+    "pyarrow>=15",
+    # Numerical linear algebra and bounded robust least squares for WP04.
+    "numpy>=2.0",
+    "scipy>=1.14",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.18",
+    "pytest>=9.0",
+    "ruff>=0.17",
+    "scipy-stubs>=1.18",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ahi"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra"
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ahi"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["ahi"]
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+# WNTR 1.5.0 ships no type hints or py.typed marker. The adapter confines any
+# untyped WNTR interaction to a single module with explicit Any boundaries.
+# PyArrow likewise ships no py.typed marker; its use is confined to the
+# synthetic-data export module.
+module = ["wntr", "wntr.*", "pyarrow", "pyarrow.*"]
+ignore_missing_imports = true
